@@ -188,7 +188,7 @@ function fly(v,ms=900,then){cancelAnimationFrame(anim);clamp(v);if(calm){set(v);
   set({s:z,vx:cx-W/2/z,vy:cy-H/2/z});if(k<1)anim=requestAnimationFrame(f);else{anim=0;then&&then()}})(t0)}
 function zoomAt(px,py,f,ms){const z=Math.min(MAX,Math.max(s0,s*f)),x=vx+px/s,y=vy+py/s,v={s:z,vx:x-px/z,vy:y-py/z};ms?fly(v,ms):set(v)}
 const zoomMid=f=>{const a=safe();zoomAt(a.x+a.w/2,a.h/2,f,320)};
-function show(e,p,then){const A=safe(),q=p||[e.x,e.y],bx=[Math.min(e.x,q[0]),Math.max(e.x,q[0])],by=[Math.min(e.y,q[1]),Math.max(e.y,q[1])],z=Math.min(8,Math.max(s0,Math.min((A.w-(small?90:260))/(bx[1]-bx[0]+1),(A.h-(small?150:300))/(by[1]-by[0]+1))));
+function show(e,p,then){const A=safe(),q=p||[e.x,e.y],bx=[Math.min(e.x,q[0]),Math.max(e.x,q[0])],by=[Math.min(e.y,q[1]),Math.max(e.y,q[1])],z=Math.min(8,MAX*.75,Math.max(s0,Math.min((A.w-(small?90:260))/(bx[1]-bx[0]+1),(A.h-(small?150:300))/(by[1]-by[0]+1))));
  fly({s:z,vx:(bx[0]+bx[1])/2-(A.x+A.w/2)/z,vy:(by[0]+by[1])/2-(A.h/2+18)/z},1100,then)}
 
 /* ---------- the sea that carries the story: rises over the land only when land gets under the words */
@@ -219,6 +219,7 @@ function town(c,x,y,n,kind,seed,k){const r=rnd(seed*7919+13);c.save();c.translat
  it.sort((a,b)=>a.y-b.y).forEach((o,i)=>{const tall=kind==='t'?o.r>.35:n>6&&o.r>.75;
   if(kind==='j'&&i===(n>>1))box(c,o.x,o.y,9,7,7,{dome:'#d9a441'});else if(kind==='d'&&i===(n>>1))box(c,o.x,o.y,8,5,6,{dome:'#b98a4a'});
   else if(tall)box(c,o.x,o.y,5+o.q*2,13+o.q*12,5);else box(c,o.x,o.y,6+o.q*4,4.5+o.r*4,5+o.q*2,{gable:o.q>.5&&kind!=='t'})});c.restore()}
+
 
 /* ---------- names */
 const L=D.labels.map((l,i)=>({n:l[0],x:l[1]/100,y:l[2]/100,t:l[3],z:l[4],p:l[5],i}));
@@ -269,7 +270,7 @@ function tiles(k,a){let all=true;const m=D[k],T=m.tile/m.res;g.globalAlpha=a;con
 function paint(){if(!G)return;g.setTransform(P,0,0,P,0,0);g.imageSmoothingQuality='high';g.fillStyle='#33635d';g.fillRect(0,0,W,H);const w=img('wide'),q=s*P,R=(a,b)=>Math.max(0,Math.min(1,(q-a)/(b-a)));
  if(w.ok){const ww=(WX1-WX0)*s,hh=(WY1-WY0)*s,x0=(WX0-vx)*s,y0=(WY0-vy)*s;g.drawImage(w,x0,y0,ww,hh);
   for(const x of [x0,x0+ww])if(x===x0?x>0:x<W){g.save();g.translate(x+(x===x0?1:-1),0);g.scale(-1,1);g.drawImage(w,x===x0?0:-ww,y0,ww,hh);g.restore()} // very wide screens: past its edge the sheet goes on as its own mirror image
-  if(R(4.2,6)>0&&(R(11,14)<1||!tiles('close',0)))tiles('mid',R(4.2,6));if(R(11,14)>0)tiles('close',R(11,14));ship();route();const {A,R:used}=plan();names(used);
+  if(R(4.2,5)>0&&(R(10.5,12)<1||!tiles('close',0)))tiles('mid',R(4.2,5));if(R(10.5,12)>0)tiles('close',R(10.5,12));ship();route();const {A,R:used}=plan();names(used);
   if(done&&pin){g.save();g.setLineDash([1,6]);g.lineCap='round';g.lineWidth=3;g.strokeStyle=INK;g.beginPath();g.moveTo((pin[0]-vx)*s,(pin[1]-vy)*s);g.lineTo((done.e.x-vx)*s,(done.e.y-vy)*s);g.stroke();g.restore()}
   stations(A);if(pin)flag((pin[0]-vx)*s,(pin[1]-vy)*s)}frame()}
 function frame(){const c=fr,F=small?8:11;c.setTransform(P,0,0,P,0,0);c.clearRect(0,0,W,H);const e=small?26:70;for(const [x0,y0,x1,y1] of [[0,F,0,F+e],[0,H-F,0,H-F-e],[F,0,F+e,0],[W-F,0,W-F-e,0]]){const G=c.createLinearGradient(x0,y0,x1,y1);G.addColorStop(0,'rgba(92,56,24,.34)');G.addColorStop(.35,'rgba(92,56,24,.11)');G.addColorStop(1,'rgba(92,56,24,0)');c.fillStyle=G;c.fillRect(0,0,W,H)}
@@ -387,7 +388,7 @@ addEventListener('wheel',e=>{if($('album').open)return;e.preventDefault();cancel
 $('zin').onclick=()=>zoomMid(1.9);$('zout').onclick=()=>zoomMid(1/1.9);$('zall').onclick=()=>fly(home());
 map.onkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)set({s,vx:vx+k[0]*70/s,vy:vy+k[1]*70/s});else if(e.key==='+'||e.key==='=')zoomMid(1.5);else if(e.key==='-')zoomMid(1/1.5);else if(e.key==='Enter'){const a=safe();place(a.x+a.w/2,a.h/2)}else return;e.preventDefault()};
 
-function size(){const first=!W,v={s,cx:vx+W/2/s,cy:vy+H/2/s},was=s<=s0*1.02;W=innerWidth;H=innerHeight;P=Math.min(3,devicePixelRatio||1);MAX=Math.min(34,Math.max(10,32/P));small=W<=760;for(const c of [map,$('shore'),$('frame')]){c.width=W*P;c.height=H*P;c.style.width=W+'px';c.style.height=H+'px'}edge=-1;tell();set(first||was?home():{s:v.s,vx:v.cx-W/2/v.s,vy:v.cy-H/2/v.s})}
+function size(){const first=!W,v={s,cx:vx+W/2/s,cy:vy+H/2/s},was=s<=s0*1.02;W=innerWidth;H=innerHeight;P=Math.min(3,devicePixelRatio||1);MAX=Math.min(34,24/P);small=W<=760;for(const c of [map,$('shore'),$('frame')]){c.width=W*P;c.height=H*P;c.style.width=W+'px';c.style.height=H+'px'}edge=-1;tell();set(first||was?home():{s:v.s,vx:v.cx-W/2/v.s,vy:v.cy-H/2/v.s})}
 begin();size();addEventListener('resize',size);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.m==='day'&&(menu||G.r.length>=5)&&G.n!==dayNo())toMenu()});
 Promise.all([300,400,500,600,700,800].map(w=>document.fonts.load(`${w} 20px "Frank Ruhl Libre"`,'אב1'))).catch(()=>{}).then(()=>{layout();draw();setTimeout(()=>document.body.classList.remove('still'),400)});
