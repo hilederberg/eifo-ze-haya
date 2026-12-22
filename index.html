@@ -202,7 +202,8 @@ const safe=()=>small?{x:0,y:0,w:W-66,h:edge}:{x:edge,y:0,w:W-edge,h:H};   // the
 function home(){const a=small?{w:W,h:edge+16}:{w:W,h:H},z=Math.max(a.h/(small?486:480),a.w/1400);return small?{s:z,vx:84-a.w/2/z,vy:-9}:{s:z,vx:84-a.w*.765/z,vy:-11}}
 function clamp(v){v.s=Math.min(MAX,Math.max(s0,v.s));const h=small?edge+16:H;const o=home();v.vx=Math.max(Math.min(WX0,o.vx),Math.min(Math.max(WX1,o.vx+W/o.s)-W/v.s,v.vx));v.vy=Math.max(WY0,Math.min(WY1-h/v.s,v.vy));return v}
 let anim=0;
-function set(v){clamp(v);s=v.s;vx=v.vx;vy=v.vy;$('zin').disabled=s>MAX-.1;$('zout').disabled=s<=s0*1.001;shoreCheck();draw()}
+const off=(b,v)=>{if(b.disabled!==v)b.disabled=v}; // set() runs on every move of a finger, so the page is touched only when something changed
+function set(v){clamp(v);s=v.s;vx=v.vx;vy=v.vy;off($('zin'),s>MAX-.1);off($('zout'),s<=s0*1.001);shoreCheck();draw()}
 function fly(v,ms=900,then){cancelAnimationFrame(anim);clamp(v);if(calm){set(v);then&&then();return}
  const a={s,cx:vx+W/2/s,cy:vy+H/2/s},b={s:v.s,cx:v.vx+W/2/v.s,cy:v.vy+H/2/v.s},t0=performance.now();
  (function f(t){let k=Math.min(1,Math.max(0,(t-t0)/ms));k=k<.5?4*k*k*k:1-(2-2*k)**3/2;const z=a.s*(b.s/a.s)**k,q=Math.abs(b.s-a.s)<.01?k:(1/a.s-1/z)/(1/a.s-1/b.s),cx=a.cx+(b.cx-a.cx)*q,cy=a.cy+(b.cy-a.cy)*q;
@@ -217,7 +218,11 @@ let on=false,out=0,words=[]; // words: where the text sits when docked at the le
 function measure(){const T=$('tale'),tx=new DOMMatrix(getComputedStyle(T).transform).m41,q=[];T.querySelectorAll('b,span,#year,h1,p,button,a').forEach(e=>{if(!e.offsetHeight||!e.textContent)return;const n=document.createRange();n.selectNodeContents(e);const r=e.matches('button,a')?e.getBoundingClientRect():n.getBoundingClientRect();q.push([r.left-tx,r.top,r.right-tx,r.bottom])});words=q}
 function shoreCheck(){let need=small;if(!small)for(const b of words){for(let i=0;i<=5&&!need;i++)for(let j=0;j<=3;j++)if(!isSea(vx+(b[0]+out-6+(b[2]-b[0]+30)*i/5)/s,vy+(b[1]+(b[3]-b[1]+5)*j/3)/s)){need=true;break}}
  if(need!==on){on=need;document.body.classList.toggle('on',on);draw()}}
-function shore(){const c=sh,w=img('wide');c.setTransform(P,0,0,P,0,0);c.clearRect(0,0,W,H);
+// on a phone the canvas holds only the strip from the waves down (they rise up to 10 px above the edge). It starts on a whole pixel of the page that is also a whole pixel of the screen, otherwise the browser smears it
+const whole=y=>{for(y=Math.floor(y);y>0;y--)if(Math.abs(y*P-Math.round(y*P))<.001)return Math.round(y*P);return 0};
+function shore(){const c=sh,w=img('wide'),e=$('shore'),top=small?whole(edge-14):0,cw=Math.round(W*P),ch=Math.max(1,Math.round(H*P)-top);
+ if(e.width!==cw||e.height!==ch){e.width=cw;e.height=ch;e.style.width=cw/P+'px';e.style.height=ch/P+'px'}e.style.top=top/P+'px';
+ c.setTransform(P,0,0,P,0,-top);c.clearRect(0,top/P,W+1,H+1);
  const n=small?W:H,wav=(t,k)=>Math.sin(t/61+1)*9+Math.sin(t/23+k*.5)*4+Math.sin(t/9.3)*1.6+Math.sin(t/4.1)*.8;
  const line=o=>{c.beginPath();for(let t=-20;t<=n+20;t+=3){const a=edge+(small?.62:-1)*o+wav(t,o/30)*(1-o/90)*(small?.6:1);small?c.lineTo(t,a):c.lineTo(a,t)}};
  c.save();line(0);small?(c.lineTo(W+20,H+20),c.lineTo(-20,H+20)):(c.lineTo(-20,H+20),c.lineTo(-20,-20));c.closePath();c.clip();
@@ -257,11 +262,15 @@ const wid=(t,font)=>{const k=font+'|'+t;let w=wids.get(k);if(w===undefined){g.fo
 function nameAt(t,X,Y,f,w){const font=`${w} ${f}px ${FONT}`;stamp(sprite('w'+font+'|'+t,wid(t,font)/2+f*.2+3,-f*1.2,f*.55,c=>word(t,0,0,f,w,INK,HALO,c)),X,Y)}
 // a town is drawn at the next size up in steps of 15% and shrunk a little to its real size, so zooming does not draw it again in every frame
 function townAt(X,Y,n,kind,seed,k){const q=1.15**Math.ceil(Math.log(k)/Math.log(1.15)-1e-9),w=n<2?0:5+n*2.5;stamp(sprite(`t${n}|${kind}|${seed}|${q.toFixed(3)}`,(w*.95+18)*q,-(n*1.25+40)*q,3*q,c=>town(c,0,0,n,kind,seed,q)),X,Y,k/q)}
+// from which zoom a name shows. The names of each step of the zoom are listed once, so a frame does not go over all 3,122
+const NEED=[0,4,5.2,9,13,16,17,22],lists=new Map,from1=n=>n<9?n:Math.min(n,6+(n-9)/13*(MAX*.9-6));
+for(const l of L)l.need=l.z===1?0:l.z===2?(l.t?5.2:4):l.t===2?22:l.t===1?16:(l.p>=3000?9:l.p>=700?13:17);
+function shown(){let top=0;for(const n of NEED)if(s>=from1(n))top=n;let q=lists.get(top);if(!q)lists.set(top,q=L.filter(l=>l.need<=top));return q}
 function names(used){const hit=(a,b,c,d)=>used.some(u=>a<u[2]&&c>u[0]&&b<u[3]&&d>u[1])||(used.push([a,b,c,d]),false);
  if(pin){const X=(pin[0]-vx)*s,Y=(pin[1]-vy)*s;used.push([X-6,Y-38,X+26,Y+3])}
  const fade=(a,b)=>Math.max(0,Math.min(1,(s-a)/(b-a)));
  [['ים המלח',121,206,3.6],['הכינרת',131.5,73,7],['מפרץ אילת',66,444,3.6]].forEach(([n,x,y,m])=>{if(s<=m)return;const f=Math.min(26,Math.max(11,s*3.4)),X=(x-vx)*s,Y=(y+1.8-vy)*s,w=n.length*f*.27;if(!used.some(u=>X-w<u[2]&&X+w>u[0]&&Y-f<u[3]&&Y+4>u[1]))word(n,X,Y,f,400,'#f0e2bb')});
- const pad=40,vis=[];for(const l of L){const need=l.z===1?0:l.z===2?(l.t?5.2:4):l.t===2?22:l.t===1?16:(l.p>=3000?9:l.p>=700?13:17);if(s<(need<9?need:Math.min(need,6+(need-9)/13*(MAX*.9-6)))||hidden.has(l.i))continue;
+ const pad=40,vis=[];for(const l of shown()){if(hidden.has(l.i))continue;
   const X=(l.x-vx)*s;if(X<-pad||X>W+pad)continue;const Y=(l.y-vy)*s;if(Y<-pad||Y>H+pad)continue;if(!small&&on&&X<edge-10)continue;if(small&&Y>edge+10)continue;
   if(marks.some(m=>Math.hypot(m.x-l.x,m.y-l.y)<(l.z<3?4.5:1.2)))continue;vis.push([l,X,Y])}
  const todo=[];for(const [l,X,Y] of vis){let f,w,n=0,k=1;
@@ -344,7 +353,7 @@ function tell(){const e=by(G.q[cur]),end=ended&&!done&&!menu,play=!menu&&!end,B=
   if(done){const out=done.d===Infinity,hit=done.d<=BUL,pts=nf(done.s)+' נקודות';res.innerHTML=out?`<b>נגמר הזמן</b><span>המקום: ${e.w}</span>`:`<b>${hit?e.m?'סימנת נכון':'בול!':far(done.d)}</b><span>${hit?(e.m?e.w:far(done.d)+' '+from(e.w)):from(e.w)}, ${pts}${fresh?'. נכנס לאלבום':''}</span>`;put('say',e.s);put('fact',e.f);go.disabled=false;go.textContent=ended?'חזרה לסיכום':cur<G.q.length-1?'לאירוע הבא':'לסיכום'}
   else{put('say',hinted?e.h:(l?l+', ':'')+where+(pin?'. אפשר עוד להזיז את הדגל.':'. סמנו את המקום על המפה.'));put('fact','');go.disabled=!pin;go.textContent=small&&!pin?'סמנו על המפה':'זה המקום';$('hint').textContent=`רמז (עולה ${G.max*.15})`}}
  $('text').scrollTop=0;layout()}
-function layout(){const T=$('tale'),old=edge,right=T.offsetLeft+T.offsetWidth;edge=small?Math.round(T.offsetTop-24):right+64;out=small?0:Math.max(0,Math.round(W*.635-right));T.style.setProperty('--out',out+'px');$('credit').style.top=small?edge-24+'px':'';measure();
+function layout(){const T=$('tale'),old=edge,right=T.offsetLeft+T.offsetWidth;edge=small?Math.round(T.offsetTop-24):right+64;out=small?0:Math.max(0,Math.round(W*.635-right));T.style.setProperty('--out',out+'px');$('credit').style.top=small?edge-24+'px':'';if(!small)measure(); // on a phone the words always sit on the sea
  const A=safe();$('pop').style.left=(small?A.w/2:Math.min(W*.72,W-160))+'px';
  if(edge!==old){const rest=s<=s0*1.02;shore();s0=home().s;if(old>0&&small&&!anim&&rest)set(home())}shoreCheck();draw()}
 
@@ -370,7 +379,7 @@ $('book').onclick=e=>{const b=e.target.closest('[data-m]');if(b){$('album').clos
 
 /* ---------- the clock: stands still while the page is hidden or a book is open. In the daily round it is kept, so leaving and coming back does not wind it up again */
 let left=0,beat=0,last=0;
-const stop=()=>{clearInterval(beat);beat=0},face=()=>{$('bar').style.transform=`scaleX(${left/G.time})`;$('secs').textContent=Math.ceil(left);$('clock').classList.toggle('low',left<=5)};
+const stop=()=>{clearInterval(beat);beat=0},face=()=>{$('bar').style.transform=`scaleX(${left/G.time})`;const t=''+Math.ceil(left),e=$('secs');if(e.textContent!==t){e.textContent=t;$('clock').classList.toggle('low',left<=5)}};
 function run(){stop();if(!G.time||menu||ended||done)return;last=performance.now();face();beat=setInterval(()=>{const t=performance.now();if(!document.hidden&&!$('album').open)left=Math.max(0,left-Math.min(1,(t-last)/1000));last=t;face();if(!left){stop();guess()}else if(G.m==='day'&&Math.ceil(left)!==G.sec){G.sec=Math.ceil(left);keep()}},100)}
 
 /* ---------- the round */
@@ -480,7 +489,7 @@ $('zin').onclick=()=>zoomMid(1.9);$('zout').onclick=()=>zoomMid(1/1.9);$('zall')
 map.onkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)set({s,vx:vx+k[0]*70/s,vy:vy+k[1]*70/s});else if(e.key==='+'||e.key==='=')zoomMid(1.5);else if(e.key==='-')zoomMid(1/1.5);else if(e.key==='Enter'){const a=safe();place(a.x+a.w/2,a.h/2)}else return;e.preventDefault()};
 
 // the canvas is exactly as many pixels as it covers on the screen. On many Android phones W*P is not a whole number, and a canvas that is off by a part of a pixel gets blurred all over
-function size(){const first=!W,v={s,cx:vx+W/2/s,cy:vy+H/2/s},was=s<=s0*1.02;W=innerWidth;H=innerHeight;P=Math.min(4,devicePixelRatio||1);MAX=Math.min(34,30/P);small=W<=760;for(const c of [map,$('shore'),$('frame')]){c.width=Math.round(W*P);c.height=Math.round(H*P);c.style.width=c.width/P+'px';c.style.height=c.height/P+'px'}edge=-1;framed='';spr.clear();tell();set(first||was?home():{s:v.s,vx:v.cx-W/2/v.s,vy:v.cy-H/2/v.s})}
+function size(){const first=!W,v={s,cx:vx+W/2/s,cy:vy+H/2/s},was=s<=s0*1.02;W=innerWidth;H=innerHeight;P=Math.min(4,devicePixelRatio||1);MAX=Math.min(34,30/P);small=W<=760;for(const c of [map,$('frame')]){c.width=Math.round(W*P);c.height=Math.round(H*P);c.style.width=c.width/P+'px';c.style.height=c.height/P+'px'}edge=-1;framed='';spr.clear();lists.clear();tell();set(first||was?home():{s:v.s,vx:v.cx-W/2/v.s,vy:v.cy-H/2/v.s})}
 begin();size();addEventListener('resize',size);sync();if(!S.hi)hello();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.m==='day'&&(menu||G.r.length>=5)&&G.n!==dayNo())toMenu()});
 Promise.all([300,400,500,600,700,800].map(w=>document.fonts.load(`${w} 20px "Frank Ruhl Libre"`,'אב1'))).catch(()=>{}).then(()=>{spr.clear();wids.clear();layout();draw();setTimeout(()=>document.body.classList.remove('still'),400)});
