@@ -11,7 +11,7 @@
 /* design tokens: see DESIGN.md */
 @font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url(fonts/frank-ruhl-latin.woff2) format("woff2")}
 @font-face{font-family:"Frank Ruhl Libre";font-weight:300 900;font-display:swap;src:url(fonts/frank-ruhl-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF,U+FB1D-FB4F,U+20AA}
-:root{color-scheme:only light;--sand:#f5e6c1;--sand2:#d9cfa9;--paper:#e7d3a8;--brass:#ecd6a2;--ink:#3a2616;--ink2:#6a4c30;--sea:#2f5e59;--red:#b23a24;--red2:#9c2f1c;--frame:11px;--f:"Frank Ruhl Libre","David",serif}
+:root{color-scheme:only light;--sand:#f5e6c1;--sand2:#d9cfa9;--paper:#e7d3a8;--brass:#ecd6a2;--ink:#3a2616;--ink2:#6a4c30;--sea:#2f5e59;--red:#b23a24;--red2:#9c2f1c;--frame:11px;--u:min(1vh,.9vw);--f:"Frank Ruhl Libre","David",serif}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--sea);color:var(--sand);font-family:var(--f);-webkit-text-size-adjust:100%}
@@ -85,7 +85,23 @@ dialog::after{content:"";position:absolute;inset:0;pointer-events:none;box-shado
 #clock.low #bar{background:#f2a37c}#clock.low #secs{color:#f2a37c}
 #pop{position:fixed;z-index:4;top:26px;transform:translateX(-50%);display:flex;gap:10px;align-items:baseline;white-space:nowrap;padding:3px 16px 6px;background:var(--brass);color:var(--ink);border:1.5px solid var(--ink);border-radius:3px;box-shadow:3px 4px 0 rgba(58,38,22,.75);font-size:19px;pointer-events:none}
 #pop b{font-weight:800;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums lining-nums;direction:ltr}#pop i{font-style:normal;font-weight:700}
-#five.modes button{grid-template-columns:1fr auto;min-height:50px}#five.modes span{font-weight:700;font-size:22px}#five.modes b{font-weight:400;color:var(--sand2)}
+/* the home screen: the sea is the menu. #sea covers the open water of the empty map (--sw, --sh: its size, from layout()), and every kind of game sails in it */
+#sea{position:fixed;z-index:3;left:var(--frame);top:var(--frame);width:var(--sw);height:var(--sh);padding:clamp(12px,calc(4.4*var(--u)),44px) 0 0 clamp(24px,4vw,90px);pointer-events:none;display:flex;flex-direction:column}
+#sea h1{font-weight:900;font-size:clamp(34px,calc(10.5*var(--u)),104px);line-height:1;margin:0;white-space:nowrap}#sea h1 br{display:none}#sea.sub h1{font-weight:800;font-size:clamp(28px,calc(7.5*var(--u)),72px)}
+#sea header{display:flex;gap:28px;align-items:baseline}#sea .link{pointer-events:auto;min-width:44px}
+#ships{list-style:none;padding:0;flex:1;display:flex;align-items:center;justify-content:space-around}
+#ships button{pointer-events:auto;display:grid;justify-items:center;line-height:1.12;padding:4px;min-width:100px;min-height:48px}
+#ships img{width:clamp(56px,calc(17*var(--u)),150px);aspect-ratio:1;animation:bob 5.5s ease-in-out infinite;transform-origin:50% 90%}
+#sea.sub #ships img{width:clamp(56px,calc(14.5*var(--u)),130px)}#ships li:nth-child(2){transform:translateY(12%)}#ships li:nth-child(even) img{animation-delay:-2.3s}#ships li:nth-child(3) img{animation-delay:-3.9s}
+#ships b{font-weight:800;font-size:clamp(18px,calc(3.3*var(--u)),28px);white-space:nowrap}#ships span{font-size:clamp(15px,calc(2.3*var(--u)),19px);color:var(--sand2);white-space:nowrap}
+#ships button:disabled{cursor:default}#ships button:disabled img{opacity:.45;animation:none}#ships button:disabled b{color:var(--sand2)}
+@media(hover:hover){#ships button:hover:not(:disabled) b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-4%) rotate(1.6deg)}}
+.menu #zoom,.menu #head,.menu #name,.menu #sum,.menu #fact{display:none}.menu #map{cursor:default}
+.menu #tale{top:calc(var(--sh) + 8*var(--u));width:calc(var(--sw) - 4vw - calc(7*var(--u)));padding:0;transform:none;transition:none;display:flex;flex-wrap:wrap;align-content:flex-start;gap:0 34px;color:var(--ink)}
+.menu #text{order:1;width:100%}.menu .row{order:2;margin:0}.menu #top{order:3;margin:0;gap:26px;align-items:center}.menu #top .link{margin:0;min-height:48px}
+.menu .cta{font-size:clamp(20px,calc(2.9*var(--u)),32px);min-height:clamp(46px,calc(7*var(--u)),76px);padding-inline:1.5em}.menu #top .link{font-size:clamp(17px,calc(2.2*var(--u)),24px)}#sea .link{font-size:clamp(17px,calc(2.4*var(--u)),26px)}
+.menu #say{font-size:clamp(17px,calc(2.2*var(--u)),24px);color:inherit;margin:0 0 12px;display:flex;gap:4px 20px;align-items:baseline;flex-wrap:wrap;max-width:none}#say b{font-weight:800;font-size:1.22em}.menu #say span{color:var(--ink2)}.menu #say .link{font-size:1.22em;font-weight:800;min-height:44px;margin-block:-9px -6px}
 .long #five{max-height:36vh;overflow:auto;overscroll-behavior:contain}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:26px}.grid.big{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .grid button{display:grid;align-content:center;justify-items:center;min-height:88px;padding:6px;border:1.5px solid var(--ink);border-radius:3px;background:var(--brass);box-shadow:3px 4px 0 rgba(58,38,22,.75)}
@@ -108,10 +124,14 @@ dialog::after{content:"";position:absolute;inset:0;pointer-events:none;box-shado
  :root{--frame:8px}.acts .cta{flex:1}
  #tale{left:22px;right:22px;transform:none;width:auto;top:auto;bottom:0;display:block;padding:0 0 calc(17px + env(safe-area-inset-bottom))}
  #top{font-size:16px;margin-bottom:4px;gap:16px}#top b{font-size:16px;font-weight:700}#top .link{font-size:16px}
- .menu #top{position:relative;z-index:1;margin-bottom:-25px}.after #top,.brief #text,.timed.after #clock{display:none}#top>*{white-space:nowrap}
+ .after #top,.brief #text,.timed.after #clock{display:none}#top>*{white-space:nowrap}
  #clock{margin:2px 0 4px;max-width:none}#clock div{height:6px}#secs{font-size:17px;line-height:1.1}
  #pop{top:14px;font-size:16px;gap:8px;padding:1px 11px 4px}#pop b{font-size:20px}
- #five.modes button{min-height:44px}#five.modes span{font-size:18.5px}.long #five{max-height:27vh}.menu #text p{font-size:16px}
+ .long #five{max-height:27vh}
+ #sea{display:block;padding:0}#sea h1,#sea.sub h1{position:absolute;left:20px;top:clamp(12px,3.2%,22px);font-size:clamp(32px,11.2%,46px);font-size:clamp(32px,calc(var(--sh)*.108),46px);line-height:.98}#sea h1 br{display:inline}#sea.sub h1{font-size:clamp(26px,calc(var(--sh)*.08),34px)}#sea.sub .link{position:absolute;left:20px;top:clamp(36px,12%,62px);min-height:44px;font-size:17px}
+ #ships{display:block}#ships li{position:absolute;transform:none!important;left:var(--x);top:var(--y)}#sea.sub #ships img{width:clamp(48px,calc(var(--sh)*.172),82px)}#ships button{padding:0 2px;min-width:0;width:118px;line-height:1.05}#ships b{font-size:19px;margin-top:-2px}#ships span{font-size:15.5px}
+ #sea:not(.sub) #ships img{width:clamp(56px,calc(var(--sh)*.185),92px)}#sea:not(.sub) #ships b{font-size:20px}
+ .menu #tale{top:auto;width:auto;color:inherit;flex-direction:column;flex-wrap:nowrap;align-items:stretch}.menu #text{max-height:none}.menu #say>*{white-space:nowrap}.menu #say{font-size:16px;margin:0 0 7px;justify-content:space-between;flex-wrap:nowrap}.menu #say span{color:var(--sand2)}.menu #top .link{font-size:16px}.menu #top{justify-content:space-between;margin-top:10px}.menu #tale{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.menu .cta{min-height:52px;font-size:21px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}.grid.big{grid-template-columns:1fr 1fr}.grid button{min-height:76px}.grid b{font-size:26px}.grid.big b{font-size:20px}
  #head{display:flex;gap:14px;align-items:center}
  #year{font-size:46px;margin:0;line-height:1;flex:none;font-weight:400}
@@ -128,25 +148,27 @@ dialog::after{content:"";position:absolute;inset:0;pointer-events:none;box-shado
  .tales{grid-template-columns:minmax(0,1fr)}.tales article{grid-template-columns:76px minmax(0,1fr);gap:14px}.tales img{width:76px;height:76px}
  #shut{top:16px;left:16px}
 }
+@media (max-width:345px){#sea #ships button{width:100px}#sea #ships b{font-size:17px!important}#sea #ships span{font-size:15px}.menu #say{font-size:15px}}
 @media (max-width:760px) and (max-height:700px){#year{font-size:40px}h1{font-size:20px}#five button{min-height:34px;font-size:16.5px;padding:1px 0}#res{margin-top:2px}.end #res{font-size:16px}#text{max-height:24vh}}
 @media (max-height:700px) and (min-width:761px){#year{font-size:72px}h1{font-size:30px}#top{margin-bottom:14px}.row{margin-top:14px}#five{margin-top:8px}#five button{min-height:40px;font-size:18px}}
-@media (max-height:500px) and (min-width:761px){.long #five{max-height:none}#clock{margin-bottom:8px}#pop{top:18px}#five.modes button{min-height:40px}#five.modes span{font-size:19px}#year.when{font-size:24px}#tale{padding-top:20px;bottom:14px;overflow:auto;scrollbar-width:none}#top{margin-bottom:8px;font-size:16px}#top b{font-size:18px}#year{font-size:46px}h1{font-size:23px;margin-top:.35em}p{font-size:16.5px;line-height:1.4}#say{margin-top:8px}#res{font-size:17px;margin-top:6px}#res b{font-size:24px}.cta{min-height:46px;font-size:19px}.row{margin-top:10px;padding-bottom:20px}.link{font-size:17px;min-height:44px}#credit{bottom:14px;font-size:10px}}
+@media (max-height:500px) and (min-width:761px){.long #five{max-height:none}#clock{margin-bottom:8px}#pop{top:18px}#year.when{font-size:24px}#tale{padding-top:20px;bottom:14px;overflow:auto;scrollbar-width:none}.menu #tale{top:calc(var(--sh) + 21px);bottom:auto;overflow:visible}.menu #say{margin-bottom:4px;font-size:17px}.menu .row{padding:0}#sea{padding-top:8px}#top{margin-bottom:8px;font-size:16px}#top b{font-size:18px}#year{font-size:46px}h1{font-size:23px;margin-top:.35em}p{font-size:16.5px;line-height:1.4}#say{margin-top:8px}#res{font-size:17px;margin-top:6px}#res b{font-size:24px}.cta{min-height:46px;font-size:19px}.row{margin-top:10px;padding-bottom:20px}.link{font-size:17px;min-height:44px}#credit{bottom:14px;font-size:10px}}
 .still *{transition:none!important}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="still">
 <canvas id="map" tabindex="0" role="application" aria-label="מפת הארץ. חצים להזזה, פלוס ומינוס להגדלה, Enter לסימון במרכז המפה"></canvas>
 <canvas id="shore" aria-hidden="true"></canvas>
 <main id="tale">
- <div id="top"><b id="name">איפה זה היה?</b><span id="sum"></span><button id="tab" class="link">שיאים</button><button id="open" class="link">האלבום</button><button id="out" class="link">תפריט</button></div>
+ <div id="top"><b id="name">איפה זה היה?</b><span id="sum"></span><button id="tab" class="link">שיאים</button><button id="open" class="link">האלבום</button><button id="how" class="link">איך משחקים</button><button id="out" class="link">תפריט</button></div>
  <div id="clock" aria-hidden="true"><div><i id="bar"></i></div><b id="secs"></b></div>
  <div id="head"><div id="year"></div><h1 id="q"></h1></div>
  <div id="res" aria-live="polite"></div>
  <ol id="five"></ol>
  <div id="text"><p id="say" aria-live="polite"></p><p id="fact"></p></div>
- <div class="row"><button id="go" class="cta"></button><a id="wa" class="link" target="_blank" rel="noopener">שיתוף בוואטסאפ</a><button id="hint" class="link"></button><button id="copy" class="link">העתקת התוצאה</button><button id="back" class="link">תפריט</button><button id="how" class="link">איך משחקים</button></div>
+ <div class="row"><button id="go" class="cta"></button><a id="wa" class="link" target="_blank" rel="noopener">שיתוף בוואטסאפ</a><button id="hint" class="link"></button><button id="copy" class="link">העתקת התוצאה</button><button id="back" class="link">תפריט</button></div>
 </main>
+<nav id="sea" aria-label="סוגי המשחק" hidden></nav>
 <div id="pop" aria-hidden="true" hidden></div>
 <div id="zoom" role="group" aria-label="הגדלת המפה">
  <button id="zin" aria-label="להגדיל"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -192,7 +214,7 @@ const deal=(seed,go=0)=>{const R=Array.from({length:Math.floor(EV.length/5)},()=
  for(const a of rest){const d=R.find(d=>d.length<5);if(d)d.push(a)}
  return R.map(d=>d.map(a=>a.k))};
 const daily=n=>{n--;const q=Math.floor(EV.length/5),c=Math.floor(n/q);return deal(c*7919+17)[n-c*q]};
-let G,cur=0,pin=null,hinted=false,done=null,ended=false,fresh=false,marks=[],grow=1,hidden=new Set; // pin: km on the map; done: the result being shown
+let menu=true,G,cur=0,pin=null,hinted=false,done=null,ended=false,fresh=false,marks=[],grow=1,hidden=new Set; // pin: km on the map; done: the result being shown
 
 /* ---------- view */
 const map=$('map'),g=map.getContext('2d'),fr=$('frame').getContext('2d'),sh=$('shore').getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -202,9 +224,10 @@ const isSea=(x,y)=>{if(!seaPix)return true;if(x<D.wide.x)x=2*D.wide.x-x;const i=
 const WX0=D.wide.x,WY0=D.wide.y,WX1=WX0+D.wide.w/D.wide.res,WY1=WY0+D.wide.h/D.wide.res;
 let MAX=34; // how far in: on sharp phone screens it stops before the painting turns soft (see size)
 const safe=()=>small?{x:0,y:0,w:W-66,h:edge}:{x:edge,y:0,w:W-edge,h:H};   // the part never covered by the sea
-function home(){const a=small?{w:W,h:edge+16}:{w:W,h:H},z=Math.max(a.h/(small?486:480),a.w/1400);return small?{s:z,vx:84-a.w/2/z,vy:-9}:{s:z,vx:84-a.w*.765/z,vy:-11}}
+function home(){if(menu&&(small||W<H*1.29)){const z=small?Math.min((edge+16)/418,W/302):H/530;return{s:z,vx:142-(W-31)/z,vy:WY0}} // the home screen on a phone, or on a tablet held upright: the country at the right, open sea at the left
+ const a=small?{w:W,h:edge+16}:{w:W,h:H},z=Math.max(a.h/(small?486:480),a.w/1400);return small?{s:z,vx:84-a.w/2/z,vy:-9}:{s:z,vx:84-a.w*.765/z,vy:-11}}
 function clamp(v){v.s=Math.min(MAX,Math.max(s0,v.s));const h=small?edge+16:H;const o=home();v.vx=Math.max(Math.min(WX0,o.vx),Math.min(Math.max(WX1,o.vx+W/o.s)-W/v.s,v.vx));v.vy=Math.max(WY0,Math.min(WY1-h/v.s,v.vy));return v}
-let anim=0;
+let anim=0,turning=false; // turning: going into or out of the home screen, which flies there and must not jump first
 const off=(b,v)=>{if(b.disabled!==v)b.disabled=v}; // set() runs on every move of a finger, so the page is touched only when something changed
 function set(v){clamp(v);s=v.s;vx=v.vx;vy=v.vy;off($('zin'),s>MAX-.1);off($('zout'),s<=s0*1.001);shoreCheck();draw()}
 function fly(v,ms=900,then){cancelAnimationFrame(anim);clamp(v);if(calm){set(v);then&&then();return}
@@ -219,7 +242,7 @@ function show(e,p,then){const A=safe(),q=p||[e.x,e.y],bx=[Math.min(e.x,q[0]),Mat
 /* ---------- the sea that carries the story: rises over the land only when land gets under the words */
 let on=false,out=0,words=[]; // words: where the text sits when docked at the left; out: how far it floats toward the coast when the sea is open
 function measure(){const T=$('tale'),tx=new DOMMatrix(getComputedStyle(T).transform).m41,q=[];T.querySelectorAll('b,span,#year,h1,p,button,a').forEach(e=>{if(!e.offsetHeight||!e.textContent)return;const n=document.createRange();n.selectNodeContents(e);const r=e.matches('button,a')?e.getBoundingClientRect():n.getBoundingClientRect();q.push([r.left-tx,r.top,r.right-tx,r.bottom])});words=q}
-function shoreCheck(){let need=small;if(!small)for(const b of words){for(let i=0;i<=5&&!need;i++)for(let j=0;j<=3;j++)if(!isSea(vx+(b[0]+out-6+(b[2]-b[0]+30)*i/5)/s,vy+(b[1]+(b[3]-b[1]+5)*j/3)/s)){need=true;break}}
+function shoreCheck(){let need=small;if(!small&&!menu)for(const b of words){for(let i=0;i<=5&&!need;i++)for(let j=0;j<=3;j++)if(!isSea(vx+(b[0]+out-6+(b[2]-b[0]+30)*i/5)/s,vy+(b[1]+(b[3]-b[1]+5)*j/3)/s)){need=true;break}}
  if(need!==on){on=need;document.body.classList.toggle('on',on);draw()}}
 // on a phone the canvas holds only the strip from the waves down (they rise up to 10 px above the edge). It starts on a whole pixel of the page that is also a whole pixel of the screen, otherwise the browser smears it
 const whole=y=>{for(y=Math.floor(y);y>0;y--)if(Math.abs(y*P-Math.round(y*P))<.001)return Math.round(y*P);return 0};
@@ -304,7 +327,13 @@ function plan(){const U=(small?.74:1)*Math.min(1.4,1+Math.max(0,s-4)/22),f=small
 function stations(A){[...A].sort((a,b)=>a.Y-b.Y).forEach(({m,X,Y,z,t,f})=>{const i=art(m.e),q=z*m.k;
  g.beginPath();g.ellipse(X,Y,5,2.6,0,0,7);g.fillStyle=m.e.m?'#6b6255':RED;g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
  if(i.ok&&q>0)g.drawImage(i,X-q/2,Y-q*.95,q,q);if(t&&m.k>.6){word(m.e.g,t[0],t[1]+f*1.02,f,800,INK,HALO);if(typeof m.e.yr==='number')word(m.e.yr+'',t[0],t[1]+f*2,f*.94,600,m.e.m?INK:RED,HALO)}})}
-function ship(){const i=pics.ship||img('ship',picture('ship')),z=(small?0:118)*Math.min(1.25,Math.sqrt(s/2));if(i.ok&&z){const X=Math.max((-392-vx)*s,s<s0*1.05?96:-999),Y=(104-vy)*s;g.drawImage(i,X-z/2,Y-z*.8,z,z)}}
+function ship(){if(menu)return;const i=pics.ship||img('ship',picture('ship')),z=(small?0:118)*Math.min(1.25,Math.sqrt(s/2));if(i.ok&&z){const X=Math.max((-392-vx)*s,s<s0*1.05?96:-999),Y=(104-vy)*s;g.drawImage(i,X-z/2,Y-z*.8,z,z)}}
+
+// the home screen shows an empty map: no towns, no names, only a compass rose on the sand
+function rose(){const z=small?Math.min(92,(edge-($('sea').offsetTop+$('sea').offsetHeight))*.6):Math.min(170,H*.19),X=small||W<H*1.29?W*.2:W-Math.max(110,W*.09),Y=small?edge-z*.5-30:H-z*.5-46;if(z<52)return;g.save();g.translate(X,Y);g.scale(z/100,z/100);g.lineJoin='round';
+ g.strokeStyle='#6a4c30';g.lineWidth=1.2;for(const r of [27,23]){g.beginPath();g.arc(0,0,r,0,7);g.stroke()}g.strokeStyle=INK;g.lineWidth=1;
+ for(const [a,b,q] of [[45,30,5],[0,46,7.5]])for(let i=0;i<4;i++){g.save();g.rotate((a+i*90)*Math.PI/180);for(const [d,f] of [[1,'#8d6238'],[-1,'#f3deae']]){g.beginPath();g.moveTo(0,-b);g.lineTo(d*q,-q);g.lineTo(0,0);g.closePath();g.fillStyle=f;g.fill();g.stroke()}g.restore()}
+ g.restore()}
 
 /* ---------- painting */
 let queued=false;function draw(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}}
@@ -313,12 +342,12 @@ const held=new Map,HOLD=24;let turn=0;
 function letGo(){if(held.size<=HOLD)return;for(const [key] of [...held].sort((a,b)=>a[1]-b[1]).slice(0,held.size-HOLD)){if(held.get(key)===turn)break;const b=pics[key];if(b&&b.close)b.close();delete pics[key];held.delete(key)}}
 function tiles(k,a){let all=true;const m=D[k],T=m.tile/m.res;g.globalAlpha=a;const i0=Math.max(0,Math.floor((vx-m.x)/T)),i1=Math.min(Math.ceil(m.w/m.tile)-1,Math.floor((vx+W/s-m.x)/T)),j0=Math.max(0,Math.floor((vy-m.y)/T)),j1=Math.min(Math.ceil(m.h/m.tile)-1,Math.floor((vy+H/s-m.y)/T)),q=v=>Math.round(v*s*P)/P;
  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const key=`${k}/${i}_${j}`,im=img(key);held.set(key,turn);if(!im.ok)all=false;else if(a>0){const x=q(m.x+i*T-vx),y=q(m.y+j*T-vy);g.drawImage(im,x,y,q(m.x+i*T+im.width/m.res-vx)-x,q(m.y+j*T+im.height/m.res-vy)-y)}}g.globalAlpha=1;return all}
-function paint(){if(!G)return;turn++;g.setTransform(P,0,0,P,0,0);g.imageSmoothingQuality='high';g.fillStyle='#33635d';g.fillRect(0,0,W+1,H+1);const w=img('wide'),q=s*P,lo=Math.max(3.7,s0*P*1.08),R=(a,b)=>Math.max(0,Math.min(1,(q-a)/(b-a)));
+function paint(){if(!G)return;turn++;g.setTransform(P,0,0,P,0,0);g.imageSmoothingQuality='high';g.fillStyle='#33635d';g.fillRect(0,0,W+1,H+1);const w=img('wide'),q=s*P,lo=Math.max(3.7,(menu?s:s0)*P*1.08),R=(a,b)=>Math.max(0,Math.min(1,(q-a)/(b-a)));
  if(w.ok){const ww=(WX1-WX0)*s,hh=(WY1-WY0)*s,x0=(WX0-vx)*s,y0=(WY0-vy)*s;g.drawImage(w,x0,y0,ww,hh);
   for(const x of [x0,x0+ww])if(x===x0?x>0:x<W){g.save();g.translate(x+(x===x0?1:-1),0);g.scale(-1,1);g.drawImage(w,x===x0?0:-ww,y0,ww,hh);g.restore()} // very wide screens: past its edge the sheet goes on as its own mirror image
-  if(R(lo,lo*1.2)>0&&(R(13,15)<1||!tiles('close',0)))tiles('mid',R(lo,lo*1.2));if(R(13,15)>0)tiles('close',R(13,15));ship();route();const {A,R:used}=plan();names(used);
+  if(R(lo,lo*1.2)>0&&(R(13,15)<1||!tiles('close',0)))tiles('mid',R(lo,lo*1.2));if(R(13,15)>0)tiles('close',R(13,15));if(!menu){ship();route();const {A,R:used}=plan();names(used);
   if(done&&pin){g.save();g.setLineDash([1,6]);g.lineCap='round';g.lineWidth=3;g.strokeStyle=INK;g.beginPath();g.moveTo((pin[0]-vx)*s,(pin[1]-vy)*s);g.lineTo((done.e.x-vx)*s,(done.e.y-vy)*s);g.stroke();g.restore()}
-  stations(A);if(pin)flag((pin[0]-vx)*s,(pin[1]-vy)*s)}frame();letGo()}
+  stations(A);if(pin)flag((pin[0]-vx)*s,(pin[1]-vy)*s)}else rose()}frame();letGo()}
 // the frame is painted again only when the view moved, and each shadow only on its own strip (painting four whole screens every frame was heavy for a phone)
 let framed='';
 function frame(){const key=[vx,vy,s,W,H,P].join();if(key===framed)return;framed=key;const c=fr,F=small?8:11;c.setTransform(P,0,0,P,0,0);c.clearRect(0,0,W,H);const e=small?26:70;for(const [x0,y0,x1,y1] of [[0,F,0,F+e],[0,H-F,0,H-F-e],[F,0,F+e,0],[W-F,0,W-F-e,0]]){const G=c.createLinearGradient(x0,y0,x1,y1);G.addColorStop(0,'rgba(92,56,24,.34)');G.addColorStop(.35,'rgba(92,56,24,.11)');G.addColorStop(1,'rgba(92,56,24,0)');c.fillStyle=G;x0===x1?c.fillRect(0,Math.min(y0,y1),W,e):c.fillRect(Math.min(x0,x1),0,e,H)}
@@ -337,15 +366,23 @@ const mark=d=>d<=BUL?'🎯':d<=30?'🟢':d<=80?'🟡':'🔴';
 const label=()=>({day:'',more:'סבב נוסף',free:'משחק חופשי',fast:'משחק מהיר',bible:'ישראל תנ״ך',stage:'שלב '+(G.x+1),area:(AREAS[G.x]||[''])[0]})[G.m];
 const shareText=()=>`איפה זה היה? ${label()||'#'+G.n}\n${nf(total())} מתוך ${nf(full())}\n${G.r.map(r=>mark(r.d)).join('')}${URL_GAME?'\n'+URL_GAME:''}`;
 const put=(i,t)=>{const e=$(i);e.textContent=t;e.hidden=!t};
+// (the whale's spout is dark blue, which can't be seen on the sea, so here it is light)
+// what sails in the sea: first the kinds of game, and behind "משחק רגיל" its four modes. [mode, drawing, name, line under it, where on a phone: left and top in % of the sea]
+let sub=false;
+const rec=(k,t)=>S.best[k]?'השיא: '+nf(S.best[k]):t;
+function sail(focus){const F=sub?[['fast','seaplane','משחק מהיר',rec('fast','10 אירועים'),52,16],['stages','ship','שלבים',`שלב ${openTo()+1} מתוך ${stages().length}`,4,31],['areas','steamer','לפי אזור',AREAS.length+' אזורים',46,46],['free','boat','משחק חופשי','בלי שעון',0,65]]
+  :[['regular','ship','משחק רגיל',EV.length+' אירועים',57,22],['bible','whale','ישראל תנ״ך',rec('bible',TN.length+' אירועים'),1,39],['world','steamer','ישראל בעולם','בקרוב',38,55]];
+ $('sea').className=sub?'sub':'';$('sea').innerHTML=(sub?'<header><h1>משחק רגיל</h1><button class="link" data-m="home">חזרה</button></header>':'<header><h1>איפה<br> זה היה?</h1></header>')+`<ul id="ships">${F.map(([m,a,t,x,l,y])=>`<li style="--x:${l}%;--y:${y}%"><button data-m="${m}"${m==='world'?' disabled':''}><img src="${picture(a).replace(/stroke%3D%22%232c5a7d/g,'stroke%3D%22%23dfe6cf')}" alt=""><b>${t}</b><span>${x}</span></button></li>`).join('')}</ul>`;
+ if(focus)$('sea').querySelector(`[data-m=${focus}]`).focus({preventScroll:true})}
+const choose=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(m==='regular'||m==='home'){sub=m==='regular';sail(sub?'fast':'regular')}else if(m==='stages'||m==='areas')picker(m);else start(m)};
 const MORE='עוד 5 שאלות'; // after the daily round the game goes on, as many rounds as one likes
 function tell(){const e=by(G.q[cur]),end=ended&&!done&&!menu,play=!menu&&!end,B=document.body.classList;
  B.toggle('menu',menu);B.toggle('after',!!done);B.toggle('end',end);B.toggle('brief',play&&!done&&!hinted);B.toggle('timed',play&&G.time>0);B.toggle('long',end&&G.q.length>5);
- const streak=S.streak>1&&S.last>=dayNo()-1?S.streak+' ימים ברצף':'';$('sum').textContent=play?nf(total())+' נקודות':menu&&!small?streak:'';hidden=new Set(done||end||ended?[]:e.hid);
- const res=$('res'),go=$('go'),day=G.m==='day',where=`אירוע ${cur+1} מתוך ${G.q.length}`;res.hidden=!done&&!end;$('five').hidden=play;$('wa').hidden=!end||!day;$('copy').hidden=!end||day&&small;$('back').hidden=!end;$('hint').hidden=!play||!!done||hinted;$('open').hidden=play;$('tab').hidden=play||!SRV;$('how').hidden=!menu;$('out').hidden=!play;$('pop').hidden=!done;$('year').hidden=menu;$('five').className=menu?'modes':end&&G.m==='bible'?'eras':'';$('year').className=play&&typeof e.yr==='string'?'when':'';
+ const streak=S.streak>1&&S.last>=dayNo()-1?S.streak+' ימים ברצף':'';$('sum').textContent=play?nf(total())+' נקודות':'';hidden=new Set(done||end||ended?[]:e.hid);
+ const res=$('res'),go=$('go'),day=G.m==='day',where=`אירוע ${cur+1} מתוך ${G.q.length}`;res.hidden=!done&&!end;$('five').hidden=play||menu;$('sea').hidden=!menu;$('wa').hidden=!end||!day;$('copy').hidden=!end||day&&small;$('back').hidden=!end;$('hint').hidden=!play||!!done||hinted;$('open').hidden=play;$('tab').hidden=play||!SRV;$('how').hidden=!menu;$('out').hidden=!play;$('pop').hidden=!done;$('year').hidden=menu;$('five').className=end&&G.m==='bible'?'eras':'';$('year').className=play&&typeof e.yr==='string'?'when':'';
  if(!done)disarm();
- if(menu){const row=(m,t,x)=>`<li><button data-m="${m}"><span>${t}</span><b>${x}</b></button></li>`,b=S.best.fast,k=openTo();$('name').textContent='';$('q').textContent='איפה זה היה?';
-  $('five').innerHTML=row('fast','משחק מהיר',b?'השיא: '+nf(b):'10 אירועים')+row('bible','ישראל תנ״ך',S.best.bible?'השיא: '+nf(S.best.bible):'10 שאלות')+row('stages','שלבים',`שלב ${k+1} מתוך ${stages().length}`)+row('areas','לפי אזור',AREAS.length+' אזורים')+row('free','משחק חופשי','בלי שעון')+(ended?row('day','הסבב של היום',nf(total())+' נקודות'):'');
-  put('say',ended?'':small&&streak?streak+'.':'מסמנים על המפה איפה קרו אירועים מההיסטוריה של הארץ.');put('fact','');go.disabled=false;go.textContent=ended?MORE:G.r.length?'להמשיך את הסבב היומי':'לסבב של היום'}
+ if(menu){const n=5-G.r.length,day=new Date().toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});sail();
+  put('say',' ');$('say').innerHTML=(ended?`<button class="link" data-m="day">סיימת את היום: ${nf(total())}</button>`:`<b>${n===5?'5 אירועים להיום':n===1?'נשאר אירוע אחד':`נשארו ${n} אירועים`}</b>`)+`<span>${streak||day}</span>`;put('fact','');go.disabled=false;go.textContent=ended?MORE:n<5?'להמשיך את הסבב':'לסבב של היום'}
  else if(end){const t=total();$('name').textContent=label()||'הסבב היומי';$('year').textContent=nf(t);$('q').textContent=verdict(t/full());
   res.innerHTML=`<span>מתוך ${nf(full())} נקודות${day?S.streak>1?`, ${S.streak} ימים ברצף`:'':!slot()?'':G.rec?', שיא חדש!':`, השיא שלך ${nf(best())}`}</span>`;
   $('five').innerHTML=G.r.map((r,i)=>{const e=by(G.q[i]);return`<li><button data-i="${i}"><i>${e.yr}</i><span>${e.n}</span><b>${won(e,r)}</b></button></li>`}).join('');
@@ -358,7 +395,9 @@ function tell(){const e=by(G.q[cur]),end=ended&&!done&&!menu,play=!menu&&!end,B=
  $('text').scrollTop=0;layout()}
 function layout(){const T=$('tale'),old=edge,right=T.offsetLeft+T.offsetWidth;edge=small?Math.round(T.offsetTop-24):right+64;out=small?0:Math.max(0,Math.round(W*.635-right));T.style.setProperty('--out',out+'px');$('credit').style.top=small?edge-24+'px':'';if(!small)measure(); // on a phone the words always sit on the sea
  const A=safe();$('pop').style.left=(small?A.w/2:Math.min(W*.72,W-160))+'px';
- if(edge!==old){const rest=s<=s0*1.02;shore();s0=home().s;if(old>0&&small&&!anim&&rest)set(home())}shoreCheck();draw()}
+ if(edge!==old){const rest=menu||s<=s0*1.02;shore();if(old>0&&small&&!anim&&rest&&!turning)set(home())}s0=menu?.1:home().s;if(menu)seaSize();shoreCheck();draw()}
+// how much open water the home screen has: down to where the coast of Sinai comes in, and right to the coast of the country
+function seaSize(){const o=home(),F=small?8:11,set=(k,v)=>{for(const i of ['sea','tale'])$(i).style.setProperty(k,v+'px')};set('--sh',Math.round((small?266:270)*o.s-o.vy*o.s-F));set('--sw',Math.round((small?42:34)*o.s-o.vx*o.s-F))}
 
 /* ---------- the modes: the daily round, a quick timed game, stages that open by points, one area at a time, and a free game with no clock. 'more' = the rounds after the daily one, with a clock like it */
 const AREAS=[['צפון',[33.35,34.75,32.3,35.95]],['מרכז',[32.5,34.45,31.6,35.15]],['ירושלים והסביבה',[32.4,34.8,31.35,35.65]],['דרום',[31.8,34.1,29.4,35.6]]]; // name; top, left, bottom, right
@@ -388,15 +427,14 @@ const stop=()=>{clearInterval(beat);beat=0},face=()=>{$('bar').style.transform=`
 function run(){stop();if(!G.time||menu||ended||done)return;last=performance.now();face();beat=setInterval(()=>{const t=performance.now();if(!document.hidden&&!$('album').open)left=Math.max(0,left-Math.min(1,(t-last)/1000));last=t;face();if(!left){stop();guess()}else if(G.m==='day'&&Math.ceil(left)!==G.sec){G.sec=Math.ceil(left);keep()}},100)}
 
 /* ---------- the round */
-let menu=true;
 const toMark=k=>{const e=by(k);return{x:e.x,y:e.y,e,k:1}};
 function begin(m='day',x=0){const n=dayNo();stop();
  if(m==='day'){const d=S.days[n],had=d&&d.q&&d.q.every(by);G={m,n,q:had?d.q:daily(n),r:had?d.r.map(r=>r.d===null?{...r,d:Infinity}:r):[],max:1000,fall:45,time:20,t:had&&d.t};hinted=!!(had&&d.h)&&G.r.length<5}
  else{G={m,x,n,r:[],q:m==='stage'?stages()[x]:m==='area'?pick(EV.filter(e=>e.z===x),10,3):m==='fast'?pick(EV,10,2):m==='bible'?holy():pick(EV,5,1),max:m==='free'||m==='more'?1000:2000,fall:m==='area'?20:45,time:m==='free'?0:20};hinted=false}
  cur=Math.min(G.q.length-1,G.r.length);ended=G.r.length>=G.q.length;done=null;pin=null;fresh=false;grow=1;left=G.t||G.time;marks=G.r.map((_,i)=>toMark(G.q[i]))}
 const look=()=>{if(G.m!=='area'||ended||menu)return home();const b=AREAS[G.x][1],A=safe(),p=km(b[0],b[1]),q=km(b[2],b[3]),z=Math.max(s0,Math.min(A.w/(q[0]-p[0]),A.h/(q[1]-p[1])));return{s:z,vx:(p[0]+q[0])/2-(A.x+A.w/2)/z,vy:(p[1]+q[1])/2-A.h/2/z}};
-function start(m,x){menu=false;begin(m,x);if(G.time)face();tell();fly(look(),900,run);$('map').focus({preventScroll:true})}
-function toMenu(){menu=true;begin();tell();fly(home(),900)}
+function start(m,x){turning=true;menu=sub=false;begin(m,x);if(G.time)face();tell();turning=false;fly(look(),900,run);$('map').focus({preventScroll:true})}
+function toMenu(){turning=menu=true;begin();tell();turning=false;fly(home(),900)}
 const keep=()=>{if(G.m==='day')S.days={[G.n]:{q:G.q,r:G.r,h:hinted&&!done?1:0,t:done?0:left}};save()};
 function guess(){if(done||ended||menu)return;stop();const e=by(G.q[cur]),p=pin?ll(...pin):null,d=p?dist(p[0],p[1],e.lat,e.lng):Infinity,s1=Math.max(0,Math.round(G.max*Math.exp(-Math.max(0,d-BUL)/G.fall))-(hinted?G.max*.15:0));
  G.r.push({p,d,s:s1,h:hinted});S.seen=[...S.seen.filter(k=>k!==e.k),e.k];fresh=d<=GOT&&!S.got.includes(e.k);if(fresh)S.got.push(e.k);done={e,d,s:s1};
@@ -410,8 +448,8 @@ function next(){const last=!ended&&cur>=G.q.length-1;if(!ended&&cur<G.q.length-1
 const settle=()=>{marks.forEach(m=>m.k=1);grow=1};
 $('go').onclick=()=>menu?start(ended?'more':'day'):done?next():ended?start(G.m==='day'?'more':G.m,G.m==='stage'&&G.x+1<stages().length&&need(G.x+1)<=points()?G.x+1:G.x):guess();
 $('hint').onclick=()=>{hinted=true;keep();tell();$(pin?'go':'map').focus({preventScroll:true})};
-$('five').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;if(m)return m==='stages'||m==='areas'?picker(m):start(m);cur=+b.dataset.i;const r=G.r[cur];done={e:by(G.q[cur]),d:r.d,s:r.s};pin=r.p?km(...r.p):null;fresh=false;tell();pop(1);$('go').focus({preventScroll:true});show(done.e,pin)};
-$('back').onclick=toMenu;
+$('five').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;const r=G.r[cur];done={e:by(G.q[cur]),d:r.d,s:r.s};pin=r.p?km(...r.p):null;fresh=false;tell();pop(1);$('go').focus({preventScroll:true});show(done.e,pin)};
+$('sea').onclick=$('say').onclick=choose;$('back').onclick=toMenu;
 // leaving a timed game in the middle throws its points away, so it asks once
 let arm=0;const disarm=()=>{clearTimeout(arm);arm=0;$('out').textContent='תפריט'};
 $('out').onclick=()=>{if(slot()&&G.r.length&&!ended&&!arm){$('out').textContent='לצאת בלי לשמור?';arm=setTimeout(disarm,3500);return}disarm();toMenu()};
@@ -482,7 +520,7 @@ $('how').onclick=hello;$('tab').onclick=table;
 const pt=new Map;let moved=0,base=null;
 const place=(X,Y)=>{if(done||ended||menu)return;pin=[vx+X/s,vy+Y/s];tell()};
 const grab=()=>{const p=[...pt.values()];base=p.length?{x:p.reduce((a,q)=>a+q[0],0)/p.length,y:p.reduce((a,q)=>a+q[1],0)/p.length,d:p.length>1?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0,s,vx,vy}:null};
-map.onpointerdown=e=>{cancelAnimationFrame(anim);anim=0;try{map.setPointerCapture(e.pointerId)}catch{}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;grab()};
+map.onpointerdown=e=>{if(menu)return;cancelAnimationFrame(anim);anim=0;try{map.setPointerCapture(e.pointerId)}catch{}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;grab()};
 map.onpointermove=e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId);moved+=Math.hypot(e.clientX-o[0],e.clientY-o[1]);pt.set(e.pointerId,[e.clientX,e.clientY]);if(moved<7&&pt.size<2)return;map.classList.add('drag');
  const p=[...pt.values()],x=p.reduce((a,q)=>a+q[0],0)/p.length,y=p.reduce((a,q)=>a+q[1],0)/p.length,z=base.d?Math.min(MAX,Math.max(s0,base.s*Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])/base.d)):base.s;if(pt.size>1)moved=99;
  set({s:z,vx:base.vx+base.x/base.s-x/z,vy:base.vy+base.y/base.s-y/z})};
@@ -493,12 +531,12 @@ map.onpointerup=map.onpointercancel=e=>{if(!pt.delete(e.pointerId))return;map.cl
   if(tap&&t-tap.t<350&&Math.hypot(X-tap.x,Y-tap.y)<40){pin=tap.pin;tell();zoomAt(X,Y,2.2,320);tap=null}else{tap={t,x:X,y:Y,pin};place(X,Y)}}
  grab()};
 addEventListener('gesturestart',e=>e.preventDefault()); // Safari on iPhone: two fingers zoom the map, never the whole page
-addEventListener('wheel',e=>{if($('album').open)return;e.preventDefault();cancelAnimationFrame(anim);anim=0;zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)*(e.ctrlKey?5:1)))},{passive:false});
+addEventListener('wheel',e=>{if($('album').open)return;e.preventDefault();if(menu)return;cancelAnimationFrame(anim);anim=0;zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*(e.deltaMode?.05:.0016)*(e.ctrlKey?5:1)))},{passive:false});
 $('zin').onclick=()=>zoomMid(1.9);$('zout').onclick=()=>zoomMid(1/1.9);$('zall').onclick=()=>fly(home());
-map.onkeydown=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)set({s,vx:vx+k[0]*70/s,vy:vy+k[1]*70/s});else if(e.key==='+'||e.key==='=')zoomMid(1.5);else if(e.key==='-')zoomMid(1/1.5);else if(e.key==='Enter'){const a=safe();place(a.x+a.w/2,a.h/2)}else return;e.preventDefault()};
+map.onkeydown=e=>{if(menu)return;const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k)set({s,vx:vx+k[0]*70/s,vy:vy+k[1]*70/s});else if(e.key==='+'||e.key==='=')zoomMid(1.5);else if(e.key==='-')zoomMid(1/1.5);else if(e.key==='Enter'){const a=safe();place(a.x+a.w/2,a.h/2)}else return;e.preventDefault()};
 
 // the canvas is exactly as many pixels as it covers on the screen. On many Android phones W*P is not a whole number, and a canvas that is off by a part of a pixel gets blurred all over
-function size(){const first=!W,v={s,cx:vx+W/2/s,cy:vy+H/2/s},was=s<=s0*1.02;W=innerWidth;H=innerHeight;P=Math.min(4,devicePixelRatio||1);MAX=Math.min(34,30/P);small=W<=760;for(const c of [map,$('frame')]){c.width=Math.round(W*P);c.height=Math.round(H*P);c.style.width=c.width/P+'px';c.style.height=c.height/P+'px'}edge=-1;framed='';spr.clear();lists.clear();tell();set(first||was?home():{s:v.s,vx:v.cx-W/2/v.s,vy:v.cy-H/2/v.s})}
+function size(){const first=!W,v={s,cx:vx+W/2/s,cy:vy+H/2/s},was=menu||s<=s0*1.02;W=innerWidth;H=innerHeight;P=Math.min(4,devicePixelRatio||1);MAX=Math.min(34,30/P);small=W<=760;for(const c of [map,$('frame')]){c.width=Math.round(W*P);c.height=Math.round(H*P);c.style.width=c.width/P+'px';c.style.height=c.height/P+'px'}edge=-1;framed='';spr.clear();lists.clear();tell();set(first||was?home():{s:v.s,vx:v.cx-W/2/v.s,vy:v.cy-H/2/v.s})}
 begin();size();addEventListener('resize',size);sync();if(!S.hi)hello();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G.m==='day'&&(menu||G.r.length>=5)&&G.n!==dayNo())toMenu()});
 Promise.all([300,400,500,600,700,800].map(w=>document.fonts.load(`${w} 20px "Frank Ruhl Libre"`,'אב1'))).catch(()=>{}).then(()=>{spr.clear();wids.clear();layout();draw();setTimeout(()=>document.body.classList.remove('still'),400)});
