@@ -240,7 +240,10 @@ function zoomAt(px,py,f,ms){const z=Math.min(MAX,Math.max(s0,s*f)),x=vx+px/s,y=v
 const zoomMid=f=>{const a=safe();zoomAt(a.x+a.w/2,a.h/2,f,320)};
 function show(e,p,then){const A=safe();let q=p||[e.x,e.y],bx=[Math.min(e.x,q[0]),Math.max(e.x,q[0])],by=[Math.min(e.y,q[1]),Math.max(e.y,q[1])];if(wo){const b=WM.by[e.c].core;bx=[Math.min(bx[0],b[0]),Math.max(bx[1],b[2])];by=[Math.min(by[0],b[1]),Math.max(by[1],b[3])]}
  const z=Math.min(wo?16:8,MAX*.75,Math.max(s0,Math.min((A.w-(small?90:260))/(bx[1]-bx[0]+1),(A.h-(small?150:300))/(by[1]-by[0]+1))));
- fly({s:z,vx:(bx[0]+bx[1])/2-(A.x+A.w/2)/z,vy:(by[0]+by[1])/2-(A.h/2+18)/z},1100,then)}
+ const v={s:z,vx:(bx[0]+bx[1])/2-(A.x+A.w/2)/z,vy:(by[0]+by[1])/2-(A.h/2+18)/z},into=(v,a,b)=>Math.max(a,Math.min(b,v)),m=small?64:110;
+ // the two countries do not always fit together: then the answer is the one that shows
+ if(wo){v.vx=into(v.vx,e.x-(A.x+A.w-m)/z,e.x-(A.x+m)/z);v.vy=into(v.vy,e.y-(A.h-(small?56:90))/z,e.y-(small?84:130)/z)}
+ fly(v,1100,then)}
 
 /* ---------- the sea that carries the story: rises over the land only when land gets under the words */
 let on=false,out=0,words=[]; // words: where the text sits when docked at the left; out: how far it floats toward the coast when the sea is open
